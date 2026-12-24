@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071c38">
+  <title>Saint Reginald's Christmas Tracker</title>
+  <meta name="description" content="Follow Saint Reginald's sleigh around the world in a live Christmas Eve flight simulation. See the next stop, local arrival times and presents delivered.">
+  <link rel="icon" href="./assets/ui/crest.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body data-phase="countdown">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.6" stroke-width="2.3"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1v5m11 6h-5M12 23v-5M1 12h5"/></symbol>
+    <symbol id="movie-camera" viewBox="0 0 24 24"><rect x="2" y="5.5" width="13.5" height="13" rx="2.5"/><path d="m15.5 10 6.5-3.5v11L15.5 14Z"/><path d="M5.5 9H8"/></symbol>
+    <symbol id="exit-view" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="m12 0 2.9 8.5 9.1.6-7.1 5.6L19.3 24 12 18.6 4.7 24l2.4-9.3L0 9.1l9.1-.6z"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12.5-8 12.5S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1C11 0 15 8 21 4v10c-6 4-10-4-16 0"/></symbol>
+    <symbol id="gift" viewBox="0 0 32 32"><path d="M4 16h24v13H4zM2 10h28v6H2zm14 0v19"/><path d="M16 10q-3-11-9-7C3 6 9 10 16 10q3-11 9-7c4 3-2 7-9 7Z"/></symbol>
+    <symbol id="route" viewBox="0 0 32 32"><circle cx="6" cy="25" r="3.5"/><path d="M9.5 25H24a4 4 0 1 0 0-8H8A4.5 4.5 0 0 1 8 8h4M29 8c0 4.3-6 10-6 10s-6-5.7-6-10a6 6 0 0 1 12 0Z"/><circle cx="23" cy="8" r="1.3"/></symbol>
+    <symbol id="speed" viewBox="0 0 32 32"><path d="M6 26a13.5 13.5 0 1 1 20 0ZM16 5v3M6 9l2.5 2.5M3 18h3m20 0h3M18 16l6-6"/><circle cx="16" cy="18" r="2.8"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6m-18 0h6v6"/></symbol>
+    <symbol id="flake" viewBox="0 0 40 40">
+      <path id="arm" d="M20 1v38m-5-34 5 5 5-5M15 35l5-5 5 5m-5-20 4 5-4 5-4-5z"/>
+      <use href="#arm" transform="rotate(60 20 20)"/><use href="#arm" transform="rotate(120 20 20)"/>
+    </symbol>
+  </svg>
+  <header>
+    <h1>
+      <img src="./assets/ui/crest.svg" alt="" width="62" height="62">
+      <span><strong>Saint Reginald's</strong> <span class="subtitle">Christmas Tracker</span></span>
+    </h1>
+    <div class="mission-time"><svg aria-hidden="true"><use href="#clock"/></svg><span id="date"></span><span id="time">--:--:--</span> UTC</div>
+    <button id="schedule" aria-label="Flight schedule" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#route"/></svg><span>Schedule</span></button>
+    <button id="about" aria-label="About the tracker and controls" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg><span>About</span></button>
+  </header>
+  <main>
+    <canvas id="globe" tabindex="0" aria-label="Interactive globe tracking Saint Reginald's sleigh" aria-describedby="instructions"></canvas>
+    <div id="globe-frame" aria-hidden="true">
+      <div id="loading" role="status"><svg><use href="#flake"/></svg>Loading globe…</div>
+    </div>
+    <div class="notice" id="error" role="alert" hidden><span id="error-message"></span><button id="retry">Reload</button></div>
+    <section class="flight" aria-label="Flight status">
+      <div class="ribbon">
+        <svg class="flake flake1" aria-hidden="true"><use href="#flake"/></svg><svg class="flake flake2" aria-hidden="true"><use href="#flake"/></svg>
+        <h2 id="phase-title" aria-live="polite">Takeoff in</h2>
+        <div id="clock-face" role="timer">
+          <span class="digit" id="day-block" hidden><span id="days"></span><small>Days</small></span>
+          <span class="digit"><span id="hours">--</span><small>Hours</small></span>
+          <span class="digit"><span id="minutes">--</span><small>Min</small></span>
+          <span class="digit"><span id="seconds">--</span><small>Sec</small></span>
+        </div>
+        <div id="complete">Merry Christmas!</div>
+        <p id="time-note"></p>
+      </div>
+      <div class="stops">
+        <div class="stop first">
+          <svg aria-hidden="true"><use href="#pin"/></svg>
+          <div><h3 id="origin-label">Standing by</h3>
+          <p class="name" id="origin">North Pole</p>
+          <p class="detail" id="origin-detail"></p></div>
+        </div>
+        <div class="stop last">
+          <svg aria-hidden="true"><use href="#flag"/></svg>
+          <div><h3 id="next-label">First stop</h3>
+          <p class="name" id="destination"></p>
+          <p class="detail" id="destination-detail"></p></div>
+        </div>
+      </div>
+      <div id="village" aria-hidden="true"></div>
+      <div class="progress-wrap">
+        <div><span>Route progress</span><span id="percent"></span></div>
+        <progress id="progress" max="1" value="0" aria-label="Route progress"></progress>
+        <ul class="trail-key" aria-label="Flight path key">
+          <li>Path flown</li>
+          <li>To next stop</li>
+        </ul>
+      </div>
+    </section>
+    <div id="controls" role="group" aria-label="Globe controls">
+      <button id="reset-north" aria-label="Reset north" aria-describedby="bearing" title="Reset north (N)">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22.5" stroke="#ffda8c" stroke-width="1.2"/>
+          <path d="M5 24h3m32 0h3M10.6 10.6l1.7 1.7m23.4 0 1.7-1.7M10.6 37.4l1.7-1.7m23.4 0 1.7 1.7" stroke="#a5c4e8" stroke-width="1.5"/>
+          <g id="needle">
+            <path d="M21.2 12V6l5.6 6V6" stroke="#fff" stroke-width="1.75"/>
+            <path d="m24 14 6.5 13-6.5-2-6.5 2z" fill="#ff4055" stroke="#ff8998" stroke-width=".7"/>
+            <path d="m24 38-6.5-11 6.5-2 6.5 2z" fill="#f9faff" stroke="#e4f0ff" stroke-width=".7"/>
+            <path d="M24 14v11l6.5 2z" fill="#bd0927" stroke="none"/>
+            <path d="M24 25v13l6.5-11z" fill="#99badc" stroke="none"/>
+            <circle cx="24" cy="25" r="2.6" fill="#112b4c" stroke="#ffe3a7" stroke-width="1.1"/>
+          </g>
+        </svg>
+        <span id="bearing" hidden>Map bearing 0 degrees</span>
+      </button>
+      <div class="zoom">
+        <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+      </div>
+      <button id="fullscreen" aria-label="Full screen" title="Full screen" hidden><svg aria-hidden="true"><use href="#expand"/></svg></button>
+    </div>
+    <div id="camera" role="group" aria-label="Camera view">
+      <button id="follow" data-following="true">
+        <svg aria-hidden="true"><use href="#planet"/></svg><span id="follow-label">Explore globe</span>
+        <span id="follow-short">Explore</span>
+      </button>
+      <select id="angle" aria-label="Cinematic angle" aria-controls="globe" hidden>
+        <option value="chase">Chase</option>
+        <option value="side">Side view</option>
+        <option value="front">Front view</option>
+        <option value="above">Overhead</option>
+        <option value="auto">Auto · 20s</option>
+      </select>
+      <button id="cinematic" aria-pressed="false" aria-controls="globe" aria-describedby="cinematic-info" title="Choose a cinematic view">
+        <svg aria-hidden="true"><use href="#movie-camera"/></svg><span id="cinematic-label">Cinematic</span>
+      </button>
+    </div>
+    <div id="position"><svg aria-hidden="true"><use href="#pin"/></svg><span id="coordinates"></span></div>
+    <section class="telemetry" aria-label="Flight statistics">
+      <dl>
+        <div><svg aria-hidden="true"><use href="#gift"/></svg><dt>Presents delivered</dt><dd id="gifts">0</dd></div>
+        <div><svg aria-hidden="true"><use href="#route"/></svg><dt>Distance flown</dt><dd><span id="distance">0</span> <small id="distance-unit">km</small></dd></div>
+        <div><svg aria-hidden="true"><use href="#speed"/></svg><dt>Sleigh speed</dt><dd><span id="speed-value">0</span> <small id="speed-unit">km/h</small></dd></div>
+        <div><svg aria-hidden="true"><use href="#planet"/></svg><dt>Stops visited</dt><dd><span id="visited">0</span> <small id="total"></small></dd></div>
+      </dl>
+    </section>
+  </main>
+  <dialog id="itinerary" aria-labelledby="route-title">
+    <button id="dismiss" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <h2 id="route-title">Flight schedule</h2>
+    <p id="schedule-intro">Select a stop to see it on the globe.</p>
+    <input type="search" id="search" placeholder="City, state, province or country" aria-label="Search by city, state, province or country" autocomplete="off">
+    <div class="schedule-head">
+      <span role="status" id="count"></span>
+      <select aria-label="Arrival time zone" id="zone">
+        <option value="destination">Destination time</option>
+        <option value="viewer">Your time</option>
+        <option value="utc">UTC</option>
+      </select>
+    </div>
+    <ol id="results" aria-label="Scheduled arrivals"></ol>
+    <nav id="pages" aria-label="Schedule pages" hidden>
+      <button id="earlier" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span id="range" role="status"></span>
+      <button id="later" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    </nav>
+    <p id="empty" hidden>No stops found. Try another city or country.</p>
+  </dialog>
+  <dialog id="details" aria-labelledby="about-title">
+    <button id="close" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <h2 id="about-title">Mission briefing</h2>
+    <p>Saint Reginald departs the North Pole on December 24, 2026 at 09:00 UTC. His first stop is Kiritimati, Kiribati. He aims to reach each region between midnight and 3 AM local time on Christmas Day, returning to the Arctic at 12:00 UTC.</p>
+    <h3>Globe controls</h3>
+    <p id="cinematic-info"><b>Cinematic</b> locks the camera to the team. Choose Chase, Side view, Front view or Overhead. <b>Auto</b> changes angles every 20 seconds. Select <b>Exit cinematic</b>, press Escape or choose a stop in the schedule to return to the interactive globe.</p>
+    <p id="instructions">Drag to orbit the sleigh. In <b>Explore globe</b>, drag to pan and use Shift + drag or a two-finger twist to rotate. Select the compass for a north-up map. <b>Find Saint Reginald</b> returns to the sleigh.</p>
+    <p>Pinch, scroll, double-click or hold the zoom buttons. With the globe focused, use the arrow keys to move, + and − to zoom, N for north and Home to follow.</p>
+    <p>When you zoom out, a beacon marks Saint Reginald’s location. After takeoff, a solid gold trail shows the path flown. Turquoise dots lead only to the next stop.</p>
+    <fieldset><legend>Distance and speed</legend>
+      <label><input type="radio" name="units" value="km" checked>Kilometers</label>
+      <label><input type="radio" name="units" value="mi">Miles</label>
+    </fieldset>
+    <h3>About this tracker</h3>
+    <p>This independent Christmas simulation follows one worldwide schedule. Each stop represents a delivery region. Flight data and delivery counts are simulated. This site has no affiliation with NORAD.</p>
+    <p>Earth imagery from NASA’s Blue Marble and Black Marble. <a href="./credits.txt" target="_blank" rel="noopener">Credits and licenses</a></p>
+  </dialog>
+  <noscript>Enable JavaScript to follow Saint Reginald’s flight.</noscript>
+</body>
+</html>

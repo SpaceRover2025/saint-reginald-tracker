@@ -1,0 +1,39 @@
+Saint Reginald's Christmas Tracker
+An independent holiday simulation. No affiliation with, or endorsement by,
+NORAD, NASA, or any other government agency is implied.
+
+Reginald
+Photograph provided by the tracker owner. The camera-facing image is a
+web-sized copy. All rights in the photo remain with the rights holder.
+
+Earth
+NASA Earth Observatory, Blue Marble: Next Generation, December 2004,
+with topography and bathymetry. Resampled for desktop and mobile,
+including close-up tiles from the 21600 by 10800 December mosaic.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
+
+NASA Earth Observatory, Black Marble 2016, VIIRS nighttime lights.
+Includes close-up tiles derived from the 13500 by 6750 mosaic.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+These are historical composites. Lighting and flight effects are illustrative.
+
+Geography
+Selected coordinates, place names, time zones and population data from
+GeoNames (cities1000, cities15000, countryInfo and admin1CodesASCII),
+licensed under Creative Commons Attribution 4.0.
+https://www.geonames.org/
+https://download.geonames.org/export/dump/
+https://creativecommons.org/licenses/by/4.0/
+Locations have been selected, supplemented, labelled and rounded. The
+itinerary, timing and simulated delivery data are specific to this tracker.
+Time zone offsets were calculated for Christmas 2026 using IANA tzdata 2026f.
+https://www.iana.org/time-zones
+
+Rendering
+Three.js r180 and GLTFLoader, MIT license. Local dependency paths adapted.
+See vendor/three-LICENSE.txt for the license and copyright notice.
+https://threejs.org/
+
+Typography
+Barlow, Barlow Condensed and Fraunces, SIL Open Font License 1.1.
+Full licenses are included in assets/ui/ alongside the fonts.
