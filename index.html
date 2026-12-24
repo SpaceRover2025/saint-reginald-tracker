@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
   <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/music.js"></script>
 </head>
 <body data-phase="countdown">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -39,8 +40,14 @@
     </h1>
     <div class="mission-time"><svg aria-hidden="true"><use href="#clock"/></svg><span id="date"></span><span id="time">--:--:--</span> UTC</div>
     <button id="schedule" aria-label="Flight schedule" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#route"/></svg><span>Schedule</span></button>
+    <button id="music" aria-label="Christmas music" aria-pressed="false" title="Play Christmas music" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg>
+      <span>Music</span>
+    </button>
     <button id="about" aria-label="About the tracker and controls" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg><span>About</span></button>
   </header>
+  <audio id="album" preload="none" loop src="./assets/christmas.mp3"></audio>
+  <p id="music-error" role="status" hidden>Music couldn’t load. Tap Music to retry.</p>
   <main>
     <canvas id="globe" tabindex="0" aria-label="Interactive globe tracking Saint Reginald's sleigh" aria-describedby="instructions"></canvas>
     <div id="globe-frame" aria-hidden="true">
@@ -166,6 +173,9 @@
       <label><input type="radio" name="units" value="km" checked>Kilometers</label>
       <label><input type="radio" name="units" value="mi">Miles</label>
     </fieldset>
+    <h3>Christmas music</h3>
+    <label id="volume-label">Volume <input id="volume" type="range" min="0" max="100" value="45"></label>
+    <p>Use the music notes in the header to play or pause <i>TRG Banks’ Christmas Album</i>. All 11 instrumentals are dedicated to the public domain under CC0.</p>
     <h3>About this tracker</h3>
     <p>This independent Christmas simulation follows one worldwide schedule. Each stop represents a delivery region. Flight data and delivery counts are simulated. This site has no affiliation with NORAD.</p>
     <p>Earth imagery from NASA’s Blue Marble and Black Marble. <a href="./credits.txt" target="_blank" rel="noopener">Credits and licenses</a></p>

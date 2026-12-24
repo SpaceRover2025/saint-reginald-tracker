@@ -31,7 +31,7 @@ Add `#stream` to the tracker URL to open Cinematic with navigation and camera bu
 
 For local streaming, open `Saint-Reginald-Auto-Stream.html` in Chrome for rotating shots or `Saint-Reginald-Stream.html` for a fixed camera. Keep the tab visible and the computer awake during recording. The local file follows the computer clock. Move the pointer or tap for controls. They fade after three seconds of inactivity. If a button has keyboard focus, click the globe to clear that focus. Escape exits cinematic view. Refreshing the stream page restores it.
 
-The tracker provides the visuals. Start and manage any broadcast in your streaming software.
+Select the music notes in the regular tracker header to play or pause TRG Banks' Christmas Album. About includes a volume slider on supported devices. Music starts off and loops after all eleven tracks. Stream mode hides the player. Use the separate looping music source in OBS for broadcast audio.
 
 ## Flight and data
 
