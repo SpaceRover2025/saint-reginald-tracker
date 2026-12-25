@@ -1,6 +1,6 @@
 # Saint Reginald's Christmas Tracker
 
-A public Christmas Eve flight simulation for 2026. Saint Reginald flies to 1,220 delivery stops on a satellite globe. Search the schedule by city, state, province or country. Choose a stop to see it on the globe. Select **Find Saint Reginald** to return to the sleigh.
+A public Christmas Eve flight simulation for 2026. Saint Reginald flies to 1,224 delivery stops on a satellite globe. Search the schedule by city, state, province or country. Choose a stop to see it on the globe. Select **Find Saint Reginald** to return to the sleigh.
 
 ## Publish on GitHub Pages
 

@@ -8,8 +8,16 @@
   <meta name="description" content="Follow Saint Reginald's sleigh around the world in a live Christmas Eve flight simulation. See the next stop, local arrival times and presents delivered.">
   <link rel="icon" href="./assets/ui/crest.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="./js/main.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "./js/flight.js": "./js/flight.js?v=west-michigan",
+        "./js/route.js": "./js/route.js?v=west-michigan"
+      }
+    }
+  </script>
+  <script type="module" src="./js/main.js?v=west-michigan"></script>
   <script type="module" src="./js/music.js"></script>
 </head>
 <body data-phase="countdown">
